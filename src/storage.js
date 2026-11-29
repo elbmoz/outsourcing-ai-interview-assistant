@@ -295,7 +295,7 @@ function createStorage({ directory, safeStorage }) {
     }
     settings = mergeSettings(DEFAULT_SETTINGS, file?.settings);
     const legacyPrompts = Boolean(file && file.promptFormat !== 2);
-    Object.assign(settings.context, systemPromptFields(legacyPrompts ? file.settings?.context : settings.context, legacyPrompts));
+    Object.assign(settings.context, systemPromptFields(legacyPrompts ? file.settings?.context : settings.context, legacyPrompts, file?.promptDefaultsRevision !== 2));
     encrypted = nextEncrypted;
     secrets = nextSecrets;
     initialized = true;
@@ -304,7 +304,7 @@ function createStorage({ directory, safeStorage }) {
   async function writeSettings(next, credentials) {
     try {
       await fs.mkdir(base, { recursive: true });
-      await writeJson(settingsFile, { version: 1, promptFormat: 2, settings: next, credentials });
+      await writeJson(settingsFile, { version: 1, promptFormat: 2, promptDefaultsRevision: 2, settings: next, credentials });
     } catch {
       throw new Error('本地设置无法保存，请检查练习数据目录。');
     }

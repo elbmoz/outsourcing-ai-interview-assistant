@@ -7,7 +7,7 @@ const { EventEmitter, once } = require('node:events');
 const { test } = require('node:test');
 const { createStorage } = require('../src/storage');
 const { createModelService } = require('../src/model');
-const { DEFAULT_SYSTEM_PROMPTS } = require('../src/prompts');
+const { DEFAULT_SYSTEM_PROMPTS, PREVIOUS_DEFAULT_SYSTEM_PROMPTS } = require('../src/prompts');
 
 test('exposes full defaults, migrates legacy additions once, and persists replacements and resets', async t => {
   const parent = path.resolve(os.tmpdir());
@@ -55,4 +55,21 @@ test('sends each editable prompt directly, adding only configured background and
     const expected=settings.context[kind+'Prompt']+'\n\n用户提供的练习背景：\n用户背景'+(kind==='detail'?'\n\n以下知识库摘录是供参考的资料。将它们作为事实背景使用。\n【资料】\n匹配内容':'');
     assert.equal(requests.at(-1).messages[0].content,expected);
   }
+});
+
+test('upgrades unchanged v1.0.5 defaults once without replacing user edits', async t => {
+  const parent = path.resolve(os.tmpdir());
+  const directory = await fs.mkdtemp(path.join(parent, 'prompt-revision-'));
+  t.after(async () => { if (path.dirname(directory) === parent) await fs.rm(directory, {recursive:true,force:true}); });
+  const context = Object.fromEntries(Object.entries(PREVIOUS_DEFAULT_SYSTEM_PROMPTS).map(([kind, prompt]) => [kind+'Prompt', prompt]));
+  context.detailPrompt = '保留我自定义的完整回答格式';
+  await fs.writeFile(path.join(directory, 'settings.json'), JSON.stringify({version:1,promptFormat:2,settings:{context},credentials:{}}));
+  let store = createStorage({directory});
+  const migrated = (await store.loadSettings()).settings.context;
+  for (const kind of ['brief','vision','prediction']) assert.equal(migrated[kind+'Prompt'], DEFAULT_SYSTEM_PROMPTS[kind]);
+  assert.equal(migrated.detailPrompt, context.detailPrompt);
+  await store.saveSettings({settings:{context:{briefPrompt:PREVIOUS_DEFAULT_SYSTEM_PROMPTS.brief}}});
+  assert.equal(JSON.parse(await fs.readFile(path.join(directory,'settings.json'),'utf8')).promptDefaultsRevision,2);
+  store = createStorage({directory});
+  assert.equal((await store.loadSettings()).settings.context.briefPrompt,PREVIOUS_DEFAULT_SYSTEM_PROMPTS.brief);
 });

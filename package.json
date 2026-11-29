@@ -1,13 +1,18 @@
 {
-  "name": "waibao-ai-interview-assistant",
+  "name": "outsourcing-ai-interview-assistant",
   "productName": "外包AI面试助手",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "private": true,
   "description": "外包AI面试助手，提供面试提词、实时转录与图文解题",
   "main": "src/main.js",
+  "engines": { "node": ">=22.12.0" },
+  "repository": { "type": "git", "url": "https://github.com/elbmoz/outsourcing-ai-interview-assistant.git" },
+  "bugs": { "url": "https://github.com/elbmoz/outsourcing-ai-interview-assistant/issues" },
+  "homepage": "https://github.com/elbmoz/outsourcing-ai-interview-assistant#readme",
   "scripts": {
     "start": "electron .",
     "build": "node scripts/check.cjs",
+    "test": "node --test scripts/*.test.cjs",
     "build:icon": "electron scripts/build-icon.cjs",
     "build:native": "powershell.exe -NoProfile -File native/build.ps1",
     "package:win": "npm run build:icon && npm run build:native && node scripts/package.cjs"

@@ -281,7 +281,7 @@ export function guidePage() {
   return `${heading('帮助和支持', '', button('查看示例', 'demo'))}
     <section class="panel product-about" aria-label="关于外包AI面试助手">
       <img src="/icon.png" alt="" width="48" height="48">
-      <div><h2>外包AI面试助手</h2><p>面试提词 · 实时转录 · 图文解题</p><p>版本 1.0.5 · Windows 桌面版</p></div>
+      <div><h2>外包AI面试助手</h2><p>面试提词 · 实时转录 · 图文解题</p><p>版本 1.0.6 · Windows 桌面版</p></div>
     </section>
     <section class="panel guide-panel">
       <label class="search-field">${ico('search')}<input id="guide-query" type="search" aria-label="搜索操作指南" placeholder="搜索指南"></label>
