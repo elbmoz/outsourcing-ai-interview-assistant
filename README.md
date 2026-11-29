@@ -9,6 +9,41 @@
 
 源码和开发流程在此仓库维护。查看[变更记录](CHANGELOG.md)、[架构说明](docs/ARCHITECTURE.md)、[本地开发](docs/DEVELOPMENT.md)和[云端开发](docs/CLOUD_DEVELOPMENT.md)。
 
+## 应用界面
+
+以下截图来自 v1.0.6 实际应用，使用独立测试配置和示例问答。
+
+**面试会话**：左侧显示实时转录和简短回答，中间为详细回答，右侧为预测下一问及建议简答。
+
+![面试会话：实时转录、简短回答、详细回答和预测简答](docs/screenshots/interview-session.png)
+
+<details>
+<summary>查看电脑主页</summary>
+
+选择电脑端提词方式，进入面试或笔试练习。
+
+![电脑主页：提词方式选择与面试、笔试入口](docs/screenshots/desktop-home.png)
+
+</details>
+
+<details>
+<summary>查看 AI 上下文与系统提示词配置</summary>
+
+填写岗位背景，编辑各区域的完整系统提示词，也可以单独恢复默认。
+
+![AI 上下文：用户背景和可编辑的系统提示词](docs/screenshots/context-prompts.png)
+
+</details>
+
+<details>
+<summary>查看手机协作界面</summary>
+
+配对后同步查看题目与回答，并可从手机提交练习问题。
+
+<img src="docs/screenshots/mobile-companion.png" alt="手机协作：查看同步问答、预测简答和提交练习题" width="320">
+
+</details>
+
 ## 打开应用
 
 从 [Releases](https://github.com/elbmoz/outsourcing-ai-interview-assistant/releases) 下载 Windows 便携版 ZIP，完整解压后双击其中的 `外包AI面试助手.exe`。本地构建输出为 `dist\外包AI面试助手-1.0.6\外包AI面试助手.exe`。移动便携版时，请移动整个版本文件夹。每个版本输出到独立目录，避免 Windows 沿用旧版本路径的文件图标与预览缓存。
