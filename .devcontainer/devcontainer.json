@@ -1,0 +1,6 @@
+{
+  "name": "Outsourcing AI Interview Assistant",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:5.2.7-24-bookworm",
+  "remoteUser": "node",
+  "postCreateCommand": "bash scripts/setup-cloud.sh"
+}

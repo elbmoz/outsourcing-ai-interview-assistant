@@ -1,10 +1,17 @@
 # 外包AI面试助手
 
+**Outsourcing AI Interview Assistant** · Windows x64 · v1.0.6
+
+[![CI](https://github.com/elbmoz/outsourcing-ai-interview-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/elbmoz/outsourcing-ai-interview-assistant/actions/workflows/ci.yml)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/elbmoz/outsourcing-ai-interview-assistant)
+
 外包AI面试助手是一个 Windows x64 桌面项目，支持面试提词、实时转录、图文解题和手机协作。启动后直接进入主页，无需机器码、激活码或账号。可以在「帮助和支持」离线查看内置示例，也可以接入自己的模型和语音服务。
+
+源码和开发流程在此仓库维护。查看[变更记录](CHANGELOG.md)、[架构说明](docs/ARCHITECTURE.md)、[本地开发](docs/DEVELOPMENT.md)和[云端开发](docs/CLOUD_DEVELOPMENT.md)。
 
 ## 打开应用
 
-双击 `dist\外包AI面试助手-1.0.5\外包AI面试助手.exe`。移动便携版时，请移动整个版本文件夹。每个版本输出到独立目录，避免 Windows 沿用旧版本路径的文件图标与预览缓存。
+从 [Releases](https://github.com/elbmoz/outsourcing-ai-interview-assistant/releases) 下载 Windows 便携版 ZIP，完整解压后双击其中的 `外包AI面试助手.exe`。本地构建输出为 `dist\外包AI面试助手-1.0.6\外包AI面试助手.exe`。移动便携版时，请移动整个版本文件夹。每个版本输出到独立目录，避免 Windows 沿用旧版本路径的文件图标与预览缓存。
 
 | 工作流 | 用法 |
 | --- | --- |
@@ -17,7 +24,7 @@
 
 ## 截图、音频和手机控制
 
-「AI 上下文 → 系统提示词」完整显示简短回答、详细回答、图片解题和预测简答使用的系统提示词，可分别编辑和恢复默认。修改后点击「保存训练资料」，从下一次生成开始生效。编辑的内容直接替换对应的默认提示词，用户背景和命中的知识库资料会继续追加。留空保存恢复默认。升级时会将旧版的补充要求与原默认提示词合并，保留原有生成行为，后续可在编辑框中完整修改。
+「AI 上下文 → 系统提示词」完整显示简短回答、详细回答、图片解题和预测简答使用的系统提示词，可分别编辑和恢复默认。修改后点击「保存训练资料」，从下一次生成开始生效。编辑的内容直接替换对应的默认提示词，四个区域都会继续追加用户背景，详细回答还会追加命中的知识库资料。留空保存恢复默认。1.0.6 默认按固定标题和要点组织输出；升级时自动替换未修改的旧默认值，保留自定义内容。更早版本的补充要求会合并为可编辑的完整提示词。
 
 面试界面在详细回答右侧显示「预测简答」，默认开启。每道文字或语音问题额外并发一次预测请求，参考最近最多8个实际问题和当前会话背景，沿用简短回答的风格，输出一个预测问题与建议简答。预测输出上限为512 tokens，超时45秒。新问题到来或清除上下文会取消尚未完成的旧预测，预测错误不会中断当前回答。预测单独保存，不写入实际问答上下文，可在历史记录和手机端查看。可在「设置 → 回答与图像」关闭，关闭后不再发起预测请求。图片题与笔试不自动预测。
 
@@ -62,19 +69,21 @@
 | 保存并退出 | 默认 `Ctrl + Shift + Q` |
 | 紧急清除并退出 | 默认 `Ctrl + Shift + E`，直接清除配置、密钥、历史与配对记录 |
 
-窗口使用 Electron 的系统内容保护接口。本机测试验证了 Windows 排除标志、保护开关前后的桌面捕获变化、全局快捷键和恢复操作。共享平台的实际画面与捕获实现有关，需要逐个平台核验。 [Electron 窗口内容保护](https://www.electronjs.org/docs/latest/api/browser-window#winsetcontentprotectionenable-macos-windows)
+窗口使用 Electron 的系统内容保护接口。本机曾验证 Windows 排除标志、全局快捷键和恢复操作；这不等于所有共享软件的画面都相同。共享平台的实际画面与捕获实现有关，需要逐个平台核验。 [Electron 窗口内容保护](https://www.electronjs.org/docs/latest/api/browser-window#winsetcontentprotectionenable-macos-windows)
 
 ## 开发和验证
 
-使用 Node.js 22.12+ 在此目录运行。
+推荐使用 Node.js 24（最低 22.12）在 Windows 上运行。
 
 ```powershell
 npm ci
 npm run build:native
 npm start
 npm run build
-node --test scripts/*.test.cjs
+npm test
 npm run package:win
 ```
 
-桌面界面位于 `ui`，手机界面位于 `mobile`，本地服务位于 `src`，Windows 音频采集模块位于 `native`。应用 Logo 原图保存在 `ui/logo.png`，打包时按原图生成不同尺寸的 PNG、ICO 并写入 Windows 程序属性，供桌面、手机端和托盘统一使用。桌面窗口四周使用荧光白色圆角边框。项目包名为 `waibao-ai-interview-assistant`，版本从 `1.0.0` 开始维护。
+桌面界面位于 `ui`，手机界面位于 `mobile`，本地服务位于 `src`，Windows 音频采集模块位于 `native`。应用 Logo 原图保存在 `ui/logo.png`，打包时按原图生成不同尺寸的 PNG、ICO 并写入 Windows 程序属性，供桌面、手机端和托盘统一使用。桌面窗口四周使用荧光白色圆角边框。英文仓库及包名为 `outsourcing-ai-interview-assistant`，应用显示名和原数据目录保持兼容。
+
+云端 Linux 可以执行 `bash scripts/setup-cloud.sh`，完成依赖安装、语法检查和回归测试。Windows 音频、桌面窗口和会议共享行为需在 Windows 上验证。GitHub Actions 同时检查 Linux/Windows，并提供 Windows 打包产物。仓库不包含本机密钥、个人背景、历史记录或预编译 EXE。
