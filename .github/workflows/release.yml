@@ -58,7 +58,7 @@ jobs:
           [IO.File]::WriteAllText($checksum, "$hash  $name`n", [Text.UTF8Encoding]::new($false))
           $headers = @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = 'application/vnd.github+json'; 'User-Agent' = 'outsourcing-ai-interview-assistant-release' }
           $base = 'https://api.github.com/repos/' + $env:GITHUB_REPOSITORY
-          $releases = @(Invoke-RestMethod -Uri "$base/releases?per_page=100" -Headers $headers)
+          $releases = Invoke-RestMethod -Uri "$base/releases?per_page=100" -Headers $headers
           if ($releases | Where-Object { $_.tag_name -eq $env:RELEASE_TAG -and !$_.draft }) { throw 'A public release already exists; no files were replaced.' }
           $draft = $releases | Where-Object { $_.tag_name -eq $env:RELEASE_TAG -and $_.draft } | Sort-Object id -Descending | Select-Object -First 1
           $commit = git rev-parse HEAD
