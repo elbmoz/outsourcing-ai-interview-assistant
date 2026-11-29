@@ -44,9 +44,9 @@ const select = (label, name, pairs, value, details = '') => `<label class="field
   ${details ? `<small>${html(details)}</small>` : ''}</label>`;
 const textarea = (label, name, value, placeholder = '', rows = 4) => `<label class="field"><span>${html(label)}</span>
   <textarea name="${name}" rows="${rows}" maxlength="12000" placeholder="${html(placeholder)}">${html(value)}</textarea></label>`;
-const toggle = (label, name, checked, description = '') => `<label class="toggle-row"><span><strong>${html(label)}</strong>
+const toggle = (label, name, checked, description = '', disabled = false) => `<label class="toggle-row"><span><strong>${html(label)}</strong>
   ${description ? `<small>${html(description)}</small>` : ''}</span>
-  <input type="checkbox" class="switch" name="${name}" ${checked ? 'checked' : ''}></label>`;
+  <input type="checkbox" class="switch" name="${name}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}></label>`;
 const keyField = (label, name, present) => field(label, name, '', present ? '已在本机加密保存。留空会继续使用已保存的密钥。' : '',
   'type="password" autocomplete="off" maxlength="4096" placeholder="' + (present ? '••••••••••••••••••••••••••••••••' : '输入密钥') + '"');
 const panelHeader = (title, description = '') => `<header class="form-heading"><h2>${html(title)}</h2>
@@ -157,7 +157,16 @@ const shortcutLabels = {
   emergencyClear: '紧急清除配置和记录并退出',
 };
 
-export function settingsPage(settings, devices) {
+export function thinkingHelp(format, automaticFormat) {
+  if (format === 'auto') return automaticFormat === 'thinking'
+    ? '已识别 DeepSeek 官方接口：四个回答区默认明确关闭思考，可分别打开下方开关。'
+    : '当前服务未自动识别思考参数，暂不发送思考指令。请先选择服务商支持的参数格式，再使用下方开关。';
+  return format === 'omit'
+    ? '不发送思考参数，将沿用服务商默认行为；下方四个开关暂不生效。'
+    : '四个回答区默认关闭思考。打开某一区域的开关后，仅该区域的请求启用思考。';
+}
+
+export function settingsPage(settings, devices, automaticFormat = 'omit') {
   const { voice, appearance, practice, model, window: windowSettings, shortcuts } = settings;
   const inputPairs = [['', 'Windows 默认麦克风'], ...devices.map((device, i) => [device.deviceId, device.label || `输入设备 ${i + 1}`])];
   if (voice.microphoneId && !inputPairs.some(([id]) => id === voice.microphoneId)) inputPairs.push([voice.microphoneId, '上次选择的麦克风']);
@@ -181,11 +190,9 @@ export function settingsPage(settings, devices) {
         ${toggle('同时生成完整回答', 'detailedAnswers', practice.detailedAnswers, '语音或文字问题会分别生成简短提纲和完整回答。')}
         ${toggle('预测下一问并简答', 'predictNextQuestion', practice.predictNextQuestion, '在面试界面右侧增加预测区。每道文字或语音问题额外发起一次独立请求，最多参考最近8个问题；可关闭以减少用量。')}
         ${toggle('图像回答摘要纳入上下文', 'includeImageSummary', practice.includeImageSummary, '后续回答可引用图像题和回答摘要。原始图片随会话结束移除。')}
-        ${select('思考参数格式', 'thinkingParameter', [['omit', '使用服务商默认参数'], ['thinking', 'thinking.type（兼容此参数的服务）'], ['enable_thinking', 'enable_thinking（兼容此参数的服务）'], ['reasoning_effort', 'reasoning_effort（兼容此参数的模型）']], model.thinkingParameter, '选择模型服务明确支持的格式后，以下各路开关会随请求发送。')}
-        ${toggle('简短回答启用思考', 'briefThinking', model.briefThinking)}
-        ${toggle('详细回答启用思考', 'detailThinking', model.detailThinking)}
-        ${toggle('截图回答启用思考', 'visionThinking', model.visionThinking)}
-        ${toggle('预测简答启用思考', 'predictionThinking', model.predictionThinking)}
+        ${select('思考参数格式', 'thinkingParameter', [['auto', '自动识别（DeepSeek 官方默认关闭）'], ['thinking', 'thinking.type（兼容此参数的服务）'], ['enable_thinking', 'enable_thinking（兼容此参数的服务）'], ['reasoning_effort', 'reasoning_effort（兼容此参数的模型）'], ['omit', '不发送参数（沿用服务商默认）']], model.thinkingParameter)}
+        <p id="thinking-help" class="quiet-copy" role="status">${html(thinkingHelp(model.thinkingParameter, automaticFormat))}</p>
+        ${[['brief', '简短回答'], ['detail', '详细回答'], ['vision', '截图回答'], ['prediction', '预测简答']].map(([kind,label]) => toggle(label+'启用思考',kind+'Thinking',model[kind+'Thinking'],'',model.thinkingParameter==='omit'||(model.thinkingParameter==='auto'&&automaticFormat==='omit'))).join('')}
         <div class="field-grid">
           ${field('参考的历史轮数', 'contextTurns', model.contextTurns, '', 'type="number" min="1" max="40" required')}
           ${field('回答长度上限（Token）', 'maxTokens', model.maxTokens, '', 'type="number" min="128" max="32768" required')}
@@ -281,7 +288,7 @@ export function guidePage() {
   return `${heading('帮助和支持', '', button('查看示例', 'demo'))}
     <section class="panel product-about" aria-label="关于外包AI面试助手">
       <img src="/icon.png" alt="" width="48" height="48">
-      <div><h2>外包AI面试助手</h2><p>面试提词 · 实时转录 · 图文解题</p><p>版本 1.0.6 · Windows 桌面版</p></div>
+      <div><h2>外包AI面试助手</h2><p>面试提词 · 实时转录 · 图文解题</p><p>版本 1.0.7 · Windows 桌面版</p></div>
     </section>
     <section class="panel guide-panel">
       <label class="search-field">${ico('search')}<input id="guide-query" type="search" aria-label="搜索操作指南" placeholder="搜索指南"></label>

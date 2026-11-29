@@ -7,6 +7,7 @@ const MAX_IMAGES = 8;
 const MAX_REQUEST_IMAGE_CHARS = 24 * 1024 * 1024;
 
 const { DEFAULT_SYSTEM_PROMPTS: PROMPTS } = require('./prompts');
+const { thinkingParameters } = require('./thinking');
 
 class ModelError extends Error {}
 
@@ -31,17 +32,6 @@ function endpointFor(baseUrl) {
     url.pathname = prefix + '/chat/completions';
   }
   return url;
-}
-
-function thinkingParameters(model, kind) {
-  if (!kind || !model.thinkingParameter || model.thinkingParameter === 'omit') return {};
-  const enabled = model[kind + 'Thinking'] === true;
-  switch (model.thinkingParameter) {
-    case 'thinking': return { thinking: { type: enabled ? 'enabled' : 'disabled' } };
-    case 'enable_thinking': return { enable_thinking: enabled };
-    case 'reasoning_effort': return { reasoning_effort: enabled ? 'high' : 'none' };
-    default: throw new ModelError('思考参数格式无效，请检查模型设置。');
-  }
 }
 
 function modelConfiguration(settings, secrets, kind) {

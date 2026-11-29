@@ -4,12 +4,13 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { DEFAULT_SYSTEM_PROMPTS, systemPromptFields } = require('./prompts');
+const { automaticThinkingFormat } = require('./thinking');
 
 const DEFAULT_SETTINGS = {
   model: {
     baseUrl: '', name: '', maxTokens: 2048, contextTurns: 12,
     briefThinking: false, detailThinking: false, visionThinking: false, predictionThinking: false,
-    thinkingParameter: 'omit',
+    thinkingParameter: 'auto',
   },
   voice: {
     provider: 'aliyun',
@@ -47,7 +48,7 @@ const DEFAULT_SETTINGS = {
 const SECRET_KEYS = ['modelKey', 'aliyunKey', 'tencentSecretId', 'tencentSecretKey'];
 const OPTIONS = {
   provider: ['aliyun', 'tencent'], theme: ['dark', 'light', 'system'],
-  thinkingParameter: ['omit', 'thinking', 'enable_thinking', 'reasoning_effort'],
+  thinkingParameter: ['auto', 'omit', 'thinking', 'enable_thinking', 'reasoning_effort'],
 };
 const NUMBER_LIMITS = {
   maxTokens: [128, 32768],
@@ -245,6 +246,7 @@ function createStorage({ directory, safeStorage }) {
     return {
       settings: structuredClone(settings),
       systemPromptDefaults: { ...DEFAULT_SYSTEM_PROMPTS },
+      automaticThinkingFormat: automaticThinkingFormat(settings.model),
       secretStatus: Object.fromEntries(SECRET_KEYS.map((key) => [key, Boolean(secrets[key])])),
     };
   }
@@ -294,6 +296,9 @@ function createStorage({ directory, safeStorage }) {
       }
     }
     settings = mergeSettings(DEFAULT_SETTINGS, file?.settings);
+    if (file?.thinkingDefaultsRevision !== 1 && settings.model.thinkingParameter === 'omit') {
+      settings.model.thinkingParameter = 'auto';
+    }
     const legacyPrompts = Boolean(file && file.promptFormat !== 2);
     Object.assign(settings.context, systemPromptFields(legacyPrompts ? file.settings?.context : settings.context, legacyPrompts, file?.promptDefaultsRevision !== 2));
     encrypted = nextEncrypted;
@@ -304,7 +309,7 @@ function createStorage({ directory, safeStorage }) {
   async function writeSettings(next, credentials) {
     try {
       await fs.mkdir(base, { recursive: true });
-      await writeJson(settingsFile, { version: 1, promptFormat: 2, promptDefaultsRevision: 2, settings: next, credentials });
+      await writeJson(settingsFile, { version: 1, promptFormat: 2, promptDefaultsRevision: 2, thinkingDefaultsRevision: 1, settings: next, credentials });
     } catch {
       throw new Error('本地设置无法保存，请检查练习数据目录。');
     }

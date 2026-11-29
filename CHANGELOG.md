@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.7 — 2026-11-29
+
+- Default to explicit non-thinking requests for all four answer regions on the official DeepSeek endpoint; each region can still enable thinking independently.
+- Add automatic DeepSeek parameter detection and a one-time migration from the old provider-default setting. Preserve explicit compatibility formats, saved per-region preferences, prompts, and credentials.
+- Disable reasoning during connection tests. Clarify when provider defaults apply and disable ineffective switches until a supported format is selected.
+- Verify outgoing requests and independent toggles for brief, detailed, image, and prediction answers, including migration and persistence.
+
 ## 1.0.6 — 2026-11-29
 
 - Replace the four default system prompts with structured brief, detailed, image-solving, and next-question prediction formats. They remain fully editable in AI 上下文.

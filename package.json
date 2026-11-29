@@ -1,7 +1,7 @@
 {
   "name": "outsourcing-ai-interview-assistant",
   "productName": "外包AI面试助手",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "private": true,
   "description": "外包AI面试助手，提供面试提词、实时转录与图文解题",
   "main": "src/main.js",

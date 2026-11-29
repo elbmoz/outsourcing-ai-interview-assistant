@@ -1,5 +1,5 @@
 import { captureMicrophone, connectAudio } from '/audio.js';
-import { contextPage, guideList, guidePage, historyList, historyPage, homePage, knowledgeList, servicesPage, sessionPage, settingsPage } from '/pages.js';
+import { contextPage, guideList, guidePage, historyList, historyPage, homePage, knowledgeList, servicesPage, sessionPage, settingsPage, thinkingHelp } from '/pages.js';
 import { PracticeSession, modes } from '/session.js';
 import { ScreenshotSession } from '/capture.js';
 import { button, confirm, dateText, empty, errorText, html, ico, markdown, showModal, toast } from '/view.js';
@@ -14,7 +14,7 @@ const state = {
   page: '', settings: null, secretStatus: {}, history: [], historyQuery: '',
   selected: new Set(), knowledge: [], phone: null, devices: [],
   selectedTurn: null, testAudio: null, paintQueued: false, homeMode: 0, showingVoice: null,
-  windowStatus: null, systemPromptDefaults: {},
+  windowStatus: null, systemPromptDefaults: {}, automaticThinkingFormat: 'omit',
 };
 const roles = { question: '问题', candidate: '练习者', speaker: '说话人' };
 const escapeMessage = error => toast(errorText(error), 'error');
@@ -59,6 +59,7 @@ function applySettings(result) {
   state.settings = result.settings;
   state.secretStatus = result.secretStatus;
   state.systemPromptDefaults = result.systemPromptDefaults || state.systemPromptDefaults;
+  state.automaticThinkingFormat = result.automaticThinkingFormat || 'omit';
   applyAppearance();
 }
 
@@ -105,7 +106,7 @@ function render() {
     paintHistory();
   }
   if (state.page === 'services') workspace.innerHTML = servicesPage(state.settings, state.secretStatus, state.showingVoice);
-  if (state.page === 'settings') workspace.innerHTML = settingsPage(state.settings, state.devices);
+  if (state.page === 'settings') workspace.innerHTML = settingsPage(state.settings, state.devices, state.automaticThinkingFormat);
   if (state.page === 'guide') workspace.innerHTML = guidePage();
   if (state.page === 'home') workspace.innerHTML = homePage(state.settings, state.secretStatus, state.phone, state.homeMode, Boolean(exercise.record));
   paintWindowStatus();
@@ -392,7 +393,7 @@ async function savePreferences(form) {
   settings.practice.autoScreenshot = data.has('autoScreenshot');
   for (const key of ['screenshotIntervalSec', 'screenshotChangeThreshold']) settings.practice[key] = Number(data.get(key));
   settings.model.thinkingParameter = data.get('thinkingParameter');
-  for (const key of ['briefThinking', 'detailThinking', 'visionThinking', 'predictionThinking']) settings.model[key] = data.has(key);
+  for (const key of ['briefThinking', 'detailThinking', 'visionThinking', 'predictionThinking']) settings.model[key] = form.elements[key].checked;
   for (const key of ['contextTurns', 'maxTokens']) settings.model[key] = Number(data.get(key));
   settings.appearance.theme = data.get('theme');
   settings.appearance.fontSize = Number(data.get('fontSize'));
@@ -777,7 +778,11 @@ workspace.addEventListener('input', event => {
 
 workspace.addEventListener('change', event => {
   const target = event.target;
-  if (target.name === 'useProvider') {
+  if (target.name === 'thinkingParameter') {
+    const disabled = target.value === 'omit' || (target.value === 'auto' && state.automaticThinkingFormat === 'omit');
+    for (const key of ['briefThinking', 'detailThinking', 'visionThinking', 'predictionThinking']) target.form.elements[key].disabled = disabled;
+    document.querySelector('#thinking-help').textContent = thinkingHelp(target.value, state.automaticThinkingFormat);
+  } else if (target.name === 'useProvider') {
     target.form.elements.voiceProvider.value = target.value;
     void saveServices(target.form, false).then(() => {
       if (state.page === 'services' && target.isConnected) render();
