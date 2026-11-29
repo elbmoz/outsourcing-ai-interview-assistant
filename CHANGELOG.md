@@ -6,6 +6,7 @@
 - Add automatic DeepSeek parameter detection and a one-time migration from the old provider-default setting. Preserve explicit compatibility formats, saved per-region preferences, prompts, and credentials.
 - Disable reasoning during connection tests. Clarify when provider defaults apply and disable ineffective switches until a supported format is selected.
 - Verify outgoing requests and independent toggles for brief, detailed, image, and prediction answers, including migration and persistence.
+- Add a manual cloud release workflow that builds an existing tag on Windows, verifies uploaded asset hashes, and publishes the portable ZIP without relying on a local large-file upload.
 
 ## 1.0.6 — 2026-11-29
 

@@ -1,0 +1,88 @@
+name: Release Windows portable
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to build and publish
+        required: true
+        default: v1.0.7
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - name: Validate version tag
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+$') { throw 'Expected a vX.Y.Z tag.' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run package:win
+      - name: Archive, verify and publish
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json
+          if ('v' + $manifest.version -ne $env:RELEASE_TAG) { throw 'Tag and package version differ.' }
+          $folder = Join-Path $env:GITHUB_WORKSPACE ('dist/' + $manifest.productName + '-' + $manifest.version)
+          $name = $manifest.name + '-' + $manifest.version + '-windows-x64.zip'
+          $zip = Join-Path $env:GITHUB_WORKSPACE ('dist/' + $name)
+          Compress-Archive -LiteralPath $folder -DestinationPath $zip -CompressionLevel Optimal
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          $checksum = Join-Path $env:GITHUB_WORKSPACE 'dist/SHA256SUMS.txt'
+          [IO.File]::WriteAllText($checksum, "$hash  $name`n", [Text.UTF8Encoding]::new($false))
+          $headers = @{ Authorization = "Bearer $env:GITHUB_TOKEN"; Accept = 'application/vnd.github+json'; 'User-Agent' = 'outsourcing-ai-interview-assistant-release' }
+          $base = 'https://api.github.com/repos/' + $env:GITHUB_REPOSITORY
+          $releases = Invoke-RestMethod -Uri "$base/releases?per_page=100" -Headers $headers
+          if ($releases | Where-Object { $_.tag_name -eq $env:RELEASE_TAG -and !$_.draft }) { throw 'A public release already exists; no files were replaced.' }
+          $draft = $releases | Where-Object { $_.tag_name -eq $env:RELEASE_TAG -and $_.draft } | Sort-Object id -Descending | Select-Object -First 1
+          $commit = git rev-parse HEAD
+          $runUrl = 'https://github.com/' + $env:GITHUB_REPOSITORY + '/actions/runs/' + $env:GITHUB_RUN_ID
+          $body = "Windows 便携版。完整解压后运行文件夹中的 外包AI面试助手.exe。`n`n本版变更请查看 [CHANGELOG.md](https://github.com/$env:GITHUB_REPOSITORY/blob/$env:RELEASE_TAG/CHANGELOG.md)。`n`n已通过语法检查、回归测试和 Windows 打包；由 [GitHub Actions]($runUrl) 从标签源码构建。`n`n源码提交：$commit`n`nSHA-256：$hash"
+          $metadata = @{ tag_name = $env:RELEASE_TAG; name = $env:RELEASE_TAG; body = $body; draft = $true; prerelease = $false } | ConvertTo-Json
+          if ($draft) {
+            $draft = Invoke-RestMethod -Uri "$base/releases/$($draft.id)" -Method Patch -Headers $headers -ContentType 'application/json' -Body $metadata
+          } else {
+            $draft = Invoke-RestMethod -Uri "$base/releases" -Method Post -Headers $headers -ContentType 'application/json' -Body $metadata
+          }
+          foreach ($file in @($zip, $checksum)) {
+            $assetName = Split-Path -Leaf $file
+            $digest = 'sha256:' + (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            $existing = $draft.assets | Where-Object { $_.name -eq $assetName }
+            if ($existing) {
+              if ($existing.state -eq 'uploaded' -and $existing.digest -eq $digest) { continue }
+              if ($existing.state -ne 'starter' -or $existing.size -ne 0) { throw "Draft asset differs: $assetName" }
+              Invoke-RestMethod -Uri "$base/releases/assets/$($existing.id)" -Method Delete -Headers $headers
+            }
+            $upload = 'https://uploads.github.com/repos/' + $env:GITHUB_REPOSITORY + '/releases/' + $draft.id + '/assets?name=' + [Uri]::EscapeDataString($assetName)
+            $asset = Invoke-RestMethod -Uri $upload -Method Post -Headers $headers -ContentType 'application/octet-stream' -InFile $file -TimeoutSec 1200
+            if ($asset.state -ne 'uploaded' -or $asset.digest -ne $digest) { throw "Uploaded asset checksum mismatch: $assetName" }
+            Write-Output "Verified $assetName ($($asset.size) bytes)"
+          }
+          $published = Invoke-RestMethod -Uri "$base/releases/$($draft.id)" -Method Patch -Headers $headers -ContentType 'application/json' -Body '{"draft":false}'
+          Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "Published [$env:RELEASE_TAG]($($published.html_url))`n`nSHA-256: $hash"
