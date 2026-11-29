@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="application-name" content="外包AI面试助手">
+  <meta name="description" content="外包AI面试助手，面试提词、实时转录与图文解题工作台。">
+  <title>外包AI面试助手</title>
+  <link rel="icon" type="image/png" href="/icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="主导航">
+      <a class="brand" href="#home" aria-label="外包AI面试助手主页"><img src="/icon.png" width="28" height="28" alt=""><span>外包AI面试助手</span></a>
+      <nav>
+        <a href="#home" data-nav="home"><span class="icon" data-icon="grid" aria-hidden="true"></span>主页</a>
+        <a href="#services" data-nav="services"><span class="icon" data-icon="api" aria-hidden="true"></span>API 配置</a>
+        <a href="#context" data-nav="context"><span class="icon" data-icon="bolt" aria-hidden="true"></span>AI 上下文</a>
+        <a href="#history" data-nav="history"><span class="icon" data-icon="history" aria-hidden="true"></span>历史记录</a>
+        <a href="#settings" data-nav="settings"><span class="icon" data-icon="settings" aria-hidden="true"></span>设置</a>
+        <a href="#guide" data-nav="guide"><span class="icon" data-icon="help" aria-hidden="true"></span>帮助和支持</a>
+      </nav>
+      <div class="sidebar-status" title="应用版本">v1.0.5 · 本地桌面版</div>
+    </aside>
+    <main id="workspace" class="workspace" tabindex="-1" aria-label="工作区">
+      <div class="boot" role="status">正在加载外包AI面试助手…</div>
+    </main>
+  </div>
+  <header class="titlebar" aria-label="窗口操作">
+    <div class="titlebar-grip"></div>
+    <button type="button" class="window-control" data-action="minimize-window" aria-label="隐藏窗口" title="隐藏窗口（快捷键或托盘恢复）"><span aria-hidden="true">−</span></button>
+    <button type="button" class="window-control window-close" data-action="close-window" aria-label="关闭" title="关闭"><span aria-hidden="true">×</span></button>
+  </header>
+  <div id="notices" class="notices" aria-live="polite"></div>
+  <dialog id="modal" aria-labelledby="modal-title"><form method="dialog" class="modal-inner"><div id="modal-content"></div></form></dialog>
+</body>
+</html>

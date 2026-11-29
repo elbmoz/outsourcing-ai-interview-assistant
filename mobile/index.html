@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10141c">
+  <meta name="application-name" content="外包AI面试助手">
+  <title>外包AI面试助手 · 手机提词</title>
+  <link rel="icon" type="image/png" href="/icon.png">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="brand">
+        <img class="mark" src="/icon.png" alt="" width="42" height="42">
+        <div>
+          <p class="product">外包AI面试助手</p>
+          <h1>手机提词</h1>
+        </div>
+      </div>
+      <span class="connection" id="connection" role="status">正在连接</span>
+    </header>
+
+    <section class="pair panel" id="pair-panel" aria-labelledby="pair-title">
+      <div class="pair-brand"><img src="/icon.png" alt="" width="36" height="36"><span>外包AI面试助手</span></div>
+      <h2 id="pair-title">与电脑配对</h2>
+      <p class="description">输入电脑端显示的 6 位配对码，同步查看当前演练的题目与回答。</p>
+      <form class="pair-form" id="pair-form">
+        <label for="pin">配对码</label>
+        <input id="pin" name="pin" type="text" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+        <button type="submit" class="primary" id="pair-button" disabled>连接电脑</button>
+      </form>
+      <p id="pair-message" class="message" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section id="practice-panel" aria-labelledby="session-title" hidden>
+      <section class="session panel">
+        <div class="session-copy">
+          <p class="session-mode" id="session-mode">等待演练开始</p>
+          <h2 id="session-title">电脑已连接</h2>
+          <p class="description" id="session-description">在电脑上开始演练后，题目和回答会同步显示在这里。</p>
+        </div>
+        <div class="session-actions" id="session-actions" hidden>
+          <button type="button" data-action="pause">暂停</button>
+          <button type="button" data-action="clear">清空上下文</button>
+          <button type="button" class="quiet-danger" data-action="finish">结束</button>
+        </div>
+      </section>
+      <section class="capture-controls panel" id="capture-controls" aria-label="截图操作" hidden>
+        <div class="capture-actions">
+          <button type="button" data-capture-action="screenshot">截图并发送</button>
+          <button type="button" data-capture-action="screenshot-cache">截图进入缓存 <span id="cache-count">0</span></button>
+        </div>
+        <p class="description" id="capture-description">请先在电脑选择截图来源。</p>
+        <p class="capture-status" id="capture-status" role="status" hidden></p>
+      </section>
+      <p id="action-message" class="message action-message" role="status" aria-live="polite" hidden></p>
+
+      <section id="answers" aria-labelledby="answers-title" hidden>
+        <div class="answers-header">
+          <h2 id="answers-title">题目与回答</h2>
+          <div class="segmented" aria-label="回答视图" role="group">
+            <button type="button" data-view="brief" aria-pressed="false">精要</button>
+            <button type="button" data-view="detail" aria-pressed="false">详细</button>
+            <button type="button" data-view="both" aria-pressed="true">兼有</button>
+          </div>
+        </div>
+        <div class="jump" id="jump" hidden>
+          <label for="question-jump">跳转到</label>
+          <select id="question-jump"><option value="">选择一道题目</option></select>
+        </div>
+        <p class="empty panel" id="empty-turns">输入一道练习题，或在电脑端启动语音输入。</p>
+        <ol id="turns" class="turns" data-view="both"></ol>
+        <form id="question-form" class="composer panel">
+          <label for="question">输入练习题</label>
+          <textarea id="question" name="question" rows="3" maxlength="4000" placeholder="准备练哪一道题？" required></textarea>
+          <button type="submit" class="primary" id="question-button" disabled>发送题目</button>
+        </form>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
