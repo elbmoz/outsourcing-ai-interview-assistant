@@ -1,6 +1,6 @@
 # 外包AI面试助手
 
-**Outsourcing AI Interview Assistant** · Windows x64 · v1.0.6
+**Outsourcing AI Interview Assistant** · Windows x64 · v1.0.7
 
 [![CI](https://github.com/elbmoz/outsourcing-ai-interview-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/elbmoz/outsourcing-ai-interview-assistant/actions/workflows/ci.yml)
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/elbmoz/outsourcing-ai-interview-assistant)
@@ -46,7 +46,7 @@
 
 ## 打开应用
 
-从 [Releases](https://github.com/elbmoz/outsourcing-ai-interview-assistant/releases) 下载 Windows 便携版 ZIP，完整解压后双击其中的 `外包AI面试助手.exe`。本地构建输出为 `dist\外包AI面试助手-1.0.6\外包AI面试助手.exe`。移动便携版时，请移动整个版本文件夹。每个版本输出到独立目录，避免 Windows 沿用旧版本路径的文件图标与预览缓存。
+从 [Releases](https://github.com/elbmoz/outsourcing-ai-interview-assistant/releases) 下载 Windows 便携版 ZIP，完整解压后双击其中的 `外包AI面试助手.exe`。本地构建输出为 `dist\外包AI面试助手-1.0.7\外包AI面试助手.exe`。移动便携版时，请移动整个版本文件夹。每个版本输出到独立目录，避免 Windows 沿用旧版本路径的文件图标与预览缓存。
 
 | 工作流 | 用法 |
 | --- | --- |
@@ -71,7 +71,7 @@
 
 主页切换到电脑与手机提词模式时开启局域网服务。手机可以发起截图发送和缓存操作。电脑需先选定来源，手机会显示缓存张数与暂停状态。配对信任保留 30 天，清除本机数据时一并删除。更换电脑 IP、主机名、清除浏览器 Cookie 或端口被占用后可能需要重新打开地址或配对。
 
-简短、详细和图像回答可分别设置思考开关。先选择模型服务支持的参数格式，默认选项沿用服务商行为。各模型支持的参数和值需要以服务商说明为准。 [DeepSeek 思考参数](https://api-docs.deepseek.com/guides/thinking_mode/) · [百炼兼容参数](https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions/)
+简短、详细、图片和预测简答四个区域默认关闭思考，可在「设置 → 回答与图像」分别打开。1.0.7 默认自动识别 DeepSeek 官方接口，并明确发送 `thinking.type: disabled`；旧版“使用服务商默认参数”会迁移为自动识别，保留已开启的分区开关和手动选择的兼容格式。连接测试也明确关闭思考。其他服务需要手动选择其支持的参数格式；未识别的服务或选择“不发送参数”时沿用服务端行为，四个开关会禁用并显示说明。 [DeepSeek 思考参数](https://api-docs.deepseek.com/guides/thinking_mode/) · [百炼兼容参数](https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions/)
 
 ## 配置服务
 

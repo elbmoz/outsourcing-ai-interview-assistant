@@ -8,6 +8,7 @@
 | `src/preload.js` | Narrow renderer bridge; Node APIs are not exposed directly to the UI. |
 | `src/model.js` | OpenAI-compatible requests, stream parsing, cancellation, context assembly, and model validation. |
 | `src/prompts.js` | Four complete default system prompts and prompt normalization/migration. |
+| `src/thinking.js` | Provider parameter selection and independent per-region thinking controls. |
 | `src/storage.js` | Settings validation, credential persistence, session history, and knowledge lookup. |
 | `src/voice.js`, `native/PracticeLoopback.cs` | Speech-service connections and Windows audio capture. |
 | `src/capture.js` | Screenshot sources, caching, image fingerprints, and automatic capture coordination. |
@@ -33,6 +34,8 @@ Results stream to their own regions. Predictions are stored separately from real
 `promptFormat: 2` distinguishes full replacement prompts from early supplemental style instructions. Older supplements are combined with a base prompt once. `promptDefaultsRevision: 2` upgrades exact, unchanged v1.0.5 defaults to the v1.0.6 structured defaults, while preserving edited text. Saving the revision prevents later intentional reuse of an old prompt from being migrated again.
 
 ## Data and runtime boundaries
+
+Thinking is off in all four regions by default. The `auto` format recognizes the exact official `api.deepseek.com` host and sends `thinking.type: disabled` unless the relevant region is enabled. Connection tests always disable thinking when a supported format is selected. Unknown endpoints send no thinking extension automatically; users select a supported format before the four switches become available. An explicit `omit` selection uses provider defaults and disables the switches. `thinkingDefaultsRevision: 1` makes the old `omit`-to-`auto` migration run once; subsequent intentional `omit` choices and existing per-region preferences survive restart.
 
 The default profile is `%APPDATA%\WaibaoAIInterviewAssistant`. `WAIBAO_AI_DATA_DIR` selects an isolated development profile. Credentials use Electron `safeStorage` on Windows; configuration and history are local files. Model, voice, question, relevant context, and image data are sent to the services selected by the user when those features are used.
 

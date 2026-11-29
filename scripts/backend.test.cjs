@@ -289,7 +289,7 @@ test('sends selected per-kind thinking parameters and reports provider rejection
     model: {
       baseUrl: 'http://127.0.0.1:' + server.address().port + '/v1',
       name: 'fixture', maxTokens: 512, contextTurns: 2,
-      briefThinking: true, detailThinking: false, visionThinking: true,
+      briefThinking: true, detailThinking: false, visionThinking: true, predictionThinking: false,
       thinkingParameter: 'omit',
     },
     context: {},
@@ -314,9 +314,9 @@ test('sends selected per-kind thinking parameters and reports provider rejection
   assert.equal('reasoning_effort' in requests.at(-1), false);
   for (const mode of ['thinking', 'enable_thinking', 'reasoning_effort']) {
     settings.model.thinkingParameter = mode;
-    for (const kind of ['brief', 'detail', 'vision']) {
+    for (const kind of ['brief', 'detail', 'vision', 'prediction']) {
       assert.equal((await request(kind)).done, true);
-      const enabled = kind !== 'detail';
+      const enabled = settings.model[kind+'Thinking'];
       const expected = {
         thinking: { type: enabled ? 'enabled' : 'disabled' },
         enable_thinking: enabled,
